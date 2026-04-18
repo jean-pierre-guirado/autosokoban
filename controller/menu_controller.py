@@ -1,2 +1,78 @@
+"""
+MenuController – Logique backend du menu principal.
+
+Gère la sélection de niveau et l'accès au classement.
+C'est la couche logique : l'affichage (boutons, texte)
+est géré par le binôme qui s'occupe de l'interface.
+"""
+from models import LEVELS
+from models.score_manager import get_leaderboard, get_best_score
 
 
+class MenuController:
+    def __init__(self):
+        self.levels = LEVELS
+        self.selected_level: int = 1
+
+    # ── Catalogue de niveaux ─────────────────────────────────────────
+    def get_available_levels(self) -> list[dict]:
+        """
+        Retourne la liste des niveaux disponibles avec leurs infos
+        et leur meilleur score enregistré.
+        """
+        result = []
+        for level_id, info in self.levels.items():
+            best = get_best_score(level_id)
+            result.append({
+                "id":   level_id,
+                "name": info["name"],
+                "best_moves": best["moves"] if best else None,
+                "best_time":  best["time_seconds"] if best else None,
+            })
+        return result
+
+    def select_level(self, level_id: int) -> list[int] | None:
+        """
+        Sélectionne un niveau par son ID.
+        Retourne les données de la grille, ou None si l'ID est invalide.
+        """
+        if level_id not in self.levels:
+            print(f"[Menu] Niveau {level_id} inconnu.")
+            return None
+        self.selected_level = level_id
+        return list(self.levels[level_id]["data"])
+
+    def get_selected_level_id(self) -> int:
+        return self.selected_level
+
+    def get_selected_level_data(self) -> list[int]:
+        return list(self.levels[self.selected_level]["data"])
+
+    # ── Classement ───────────────────────────────────────────────────
+    def get_level_leaderboard(self, level_id: int, limit: int = 10) -> list[dict]:
+        """Retourne le classement pour un niveau donné."""
+        return get_leaderboard(level_id=level_id, limit=limit)
+
+    def get_global_leaderboard(self, limit: int = 10) -> list[dict]:
+        """Retourne le classement global tous niveaux confondus."""
+        return get_leaderboard(level_id=None, limit=limit)
+
+    def print_leaderboard(self, level_id: int | None = None):
+        """Affiche le classement dans la console (utile pour debug/main.py)."""
+        scores = get_leaderboard(level_id=level_id)
+        if not scores:
+            print("Aucun score enregistré.")
+            return
+
+        title = f"Classement Niveau {level_id}" if level_id else "Classement Global"
+        print(f"\n{'='*50}")
+        print(f"  {title}")
+        print(f"{'='*50}")
+        print(f"  {'#':<4} {'Joueur':<15} {'Niv.':<6} {'Coups':<8} {'Temps':<10}")
+        print(f"  {'-'*43}")
+        for i, s in enumerate(scores, 1):
+            mins = int(s['time_seconds']) // 60
+            secs = int(s['time_seconds']) % 60
+            print(f"  {i:<4} {s['player_name']:<15} {s['level_id']:<6} "
+                  f"{s['moves']:<8} {mins:02d}:{secs:02d}")
+        print()
