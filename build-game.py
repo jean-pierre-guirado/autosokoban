@@ -81,7 +81,7 @@ def validate_levels():
             has_player = 8 in data
             status = "OK" if (nb_boxes == nb_targets and has_player) else "FAIL"
             print(f"    [{status}] Niveau {lid} : {info['name']} "
-                  f"({nb_boxes} caisse(s), {nb_targets} cible(s))")
+                f"({nb_boxes} caisse(s), {nb_targets} cible(s))")
     except Exception as e:
         print(f"[ERREUR] Chargement des niveaux : {e}")
 
@@ -90,10 +90,10 @@ def test_solver():
     """Teste le solveur BFS sur chaque niveau."""
     try:
         from models import LEVELS
-        from algo import bfs_solve
+        from algo import bfs_solve_sync
         print("\n[TEST] Vérification du solveur BFS...")
         for lid, info in LEVELS.items():
-            solution = bfs_solve(info["data"])
+            solution = bfs_solve_sync(info["data"])
             if solution:
                 print(f"    [OK] Niveau {lid} : solution en {len(solution)} coups")
             else:

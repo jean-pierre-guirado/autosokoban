@@ -10,7 +10,7 @@ Usage :
 """
 import argparse
 from models import LEVELS
-from algo import bfs_solve, apply_solution
+from algo import bfs_solve_sync, apply_solution
 from controller.menu_controller import MenuController
 
 
@@ -41,7 +41,7 @@ def run_solver(level_id: int):
     print(f"Résolution du {LEVELS[level_id]['name']} par BFS...")
     print()
 
-    solution = bfs_solve(level_data)
+    solution = bfs_solve_sync(level_data)
 
     if solution:
         print(f"Solution trouvée en {len(solution)} coups :")

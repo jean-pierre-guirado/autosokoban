@@ -1,15 +1,16 @@
 # Auto Sokoban
 
-Jeu de Sokoban développé en Python avec **Pygame**, intégrant un mode de jeu manuel et un système de **résolution automatique** utilisant l'algorithme **BFS** (Breadth-First Search).
+Jeu de Sokoban developpe en Python avec **Pygame**, integrant un mode de jeu manuel et un systeme de **resolution automatique** utilisant 3 algorithmes au choix : **BFS**, **DFS** et **A***.
 
 ## Contexte
 
-Le Sokoban est un casse-tête où le joueur doit pousser des caisses vers des emplacements cibles sur une grille. Ce projet implémente :
-- Un moteur de jeu complet (déplacements, poussée de caisses, détection de victoire)
-- Un solveur intelligent qui trouve la solution optimale (nombre minimum de coups)
-- Un système de classement persistant en base de données SQLite
+Le Sokoban est un casse-tete ou le joueur doit pousser des caisses vers des emplacements cibles sur une grille. Ce projet implemente :
+- Un moteur de jeu complet (deplacements, poussee de caisses, detection de victoire)
+- Trois algorithmes de resolution : BFS (optimal), DFS (rapide), A* (optimal + rapide)
+- Un menu de selection de niveau et d'algorithme
+- Un systeme de classement persistant en base de donnees SQLite
 
-## Prérequis
+## Prerequis
 
 - **Python 3.10+**
 - **Pygame** (`pip install pygame`)
@@ -21,7 +22,7 @@ Le Sokoban est un casse-tête où le joueur doit pousser des caisses vers des em
 git clone https://github.com/votre-utilisateur/auto-sokoban.git
 cd auto-sokoban
 
-# Vérifier l'environnement et installer les dépendances
+# Verifier l'environnement et installer les dependances
 python build-game.py
 ```
 
@@ -30,66 +31,76 @@ python build-game.py
 ### Lancer le jeu (interface graphique)
 
 ```bash
-python display-game.py                 # Niveau 1 par défaut
-python display-game.py --level 2       # Niveau 2
+python display-game.py                 # Lance le menu de selection
 python display-game.py --name Alice    # Jouer sous le pseudo "Alice"
 ```
 
 ### Via le script principal
 
 ```bash
-python main.py                         # Lancer le jeu (niveau 1)
-python main.py --level 3               # Lancer le niveau 3
-python main.py --solve 1               # Résoudre le niveau 1 par BFS (console)
+python main.py                         # Lancer le jeu (menu)
+python main.py --level 3               # Lancer le niveau 3 directement
+python main.py --solve 1               # Resoudre le niveau 1 par BFS (console)
 python main.py --scores                # Afficher le classement
 python main.py --list-levels           # Lister les niveaux disponibles
 ```
 
-### Contrôles en jeu
+### Controles en jeu
 
 | Touche | Action |
 |--------|--------|
-| Flèches / WASD | Déplacer le personnage |
-| `ESPACE` | Lancer / arrêter la résolution automatique |
+| Fleches / WASD | Deplacer le personnage |
+| `ESPACE` | Lancer / arreter la resolution automatique |
 | `U` | Annuler le dernier coup (undo) |
-| `R` | Réinitialiser la partie |
-| `ÉCHAP` | Quitter le jeu |
+| `R` | Reinitialiser la partie |
+| `ECHAP` | Retour au menu |
+
+### Menu de selection
+
+| Touche | Action |
+|--------|--------|
+| `TAB` | Basculer entre la section Niveaux et Algorithmes |
+| Fleches haut/bas | Naviguer dans la section active |
+| `ENTREE` | Valider et lancer le jeu |
+| `ECHAP` | Quitter |
 
 ## Architecture du projet
 
 ```
 auto-sokoban/
-├── main.py                 # Point d'entrée principal
-├── build-game.py           # Construction et vérification du projet
-├── display-game.py         # Lancement de l'interface graphique
-├── algo/
-│   ├── __init__.py
-│   └── bfs_solver.py       # Algorithme BFS avec détection de deadlocks
-├── controller/
-│   ├── __init__.py
-│   ├── game_controller.py  # Boucle de jeu, timer, reset, undo, auto-solve
-│   ├── player_controller.py# Déplacements, poussée de caisses, historique
-│   └── menu_controller.py  # Sélection de niveau, accès au classement
-├── models/
-│   ├── __init__.py         # Catalogue de niveaux (LEVELS)
-│   ├── level_1.py          # Niveau facile (1 caisse)
-│   ├── level_2.py          # Niveau moyen (2 caisses)
-│   ├── level_3.py          # Niveau difficile (3 caisses)
-│   └── score_manager.py    # Persistance SQLite des scores
-├── view/
-│   ├── __init__.py
-│   └── build_level.py      # Rendu graphique Pygame
-├── src/
-│   └── textures/           # Images du jeu (player, box, point, grass)
-└── data/
-    └── scores.db           # Base de données SQLite (générée automatiquement)
+|-- main.py                 # Point d'entree principal (CLI)
+|-- build-game.py           # Construction et verification du projet
+|-- display-game.py         # Lancement de l'interface graphique
+|-- algo/
+|   |-- __init__.py         # Catalogue des algorithmes (ALGORITHMS)
+|   |-- bfs_solver.py       # Algorithme BFS (Breadth-First Search)
+|   |-- dfs_solver.py       # Algorithme DFS (Depth-First Search)
+|   |-- astar_solver.py     # Algorithme A* (A-Star)
+|-- controller/
+|   |-- __init__.py
+|   |-- game_controller.py  # Boucle de jeu, menu Pygame, auto-solve
+|   |-- player_controller.py# Deplacements, poussee de caisses, historique
+|   |-- menu_controller.py  # Selection de niveau et d'algorithme
+|-- models/
+|   |-- __init__.py         # Catalogue de niveaux (LEVELS)
+|   |-- level_1.py          # Niveau facile (1 caisse)
+|   |-- level_2.py          # Niveau moyen (2 caisses)
+|   |-- level_3.py          # Niveau difficile (3 caisses)
+|   |-- score_manager.py    # Persistance SQLite des scores
+|-- view/
+|   |-- __init__.py
+|   |-- build_level.py      # Rendu graphique Pygame
+|-- src/
+|   |-- textures/           # Images du jeu (player, box, point, grass)
+|-- data/
+    |-- scores.db           # Base de donnees SQLite (generee automatiquement)
 ```
 
 ## Solution algorithmique
 
-### Représentation de la grille
+### Representation de la grille
 
-La grille est représentée sous forme d'une **matrice aplatie** (liste 1D) :
+La grille est representee sous forme d'une **matrice aplatie** (liste 1D) :
 
 | Valeur | Signification |
 |--------|---------------|
@@ -100,32 +111,59 @@ La grille est représentée sous forme d'une **matrice aplatie** (liste 1D) :
 | `8` | Joueur |
 | `9` | Emplacement cible |
 
-### Algorithme BFS (Breadth-First Search)
+### Algorithmes de resolution
 
-Le solveur utilise une recherche en largeur pour explorer tous les états possibles du jeu :
+#### BFS (Breadth-First Search)
+- **Principe** : Exploration en largeur d'abord, niveau par niveau
+- **Garantie** : Solution optimale (nombre minimum de coups)
+- **Inconvenient** : Explore beaucoup d'etats, consomme de la memoire
 
-1. **État** : un état est défini par `(position_joueur, positions_des_caisses)`
-2. **Exploration** : le BFS explore chaque état niveau par niveau, garantissant de trouver la **solution optimale** (nombre minimum de coups)
-3. **Optimisation – Détection de deadlocks** : les cases mortes (corners) sont pré-calculées pour élaguer les branches sans issue, réduisant considérablement l'espace de recherche
+#### DFS (Depth-First Search)
+- **Principe** : Exploration en profondeur d'abord, avec limite de profondeur
+- **Avantage** : Peut trouver une solution rapidement
+- **Inconvenient** : Ne garantit PAS la solution optimale
 
-### Système de scoring
+#### A* (A-Star)
+- **Principe** : Recherche informee avec heuristique f(n) = g(n) + h(n)
+- **Heuristique** : Somme des distances de Manhattan (boites vers cibles)
+- **Garantie** : Solution optimale, plus rapide que BFS grace au guidage
 
-Les scores sont stockés dans une base de données **SQLite** locale :
-- **Nombre de coups** : critère principal de classement
-- **Temps de résolution** : critère secondaire (départage)
-- Les scores sont enregistrés automatiquement à chaque victoire
+### Comparaison des performances
 
-## Méthodes principales
+| Algorithme | Niveau 1 | Niveau 2 | Optimal ? |
+|------------|----------|----------|-----------|
+| BFS | 3 coups (14 etats) | 13 coups (4 860 etats) | Oui |
+| DFS | 195 coups (2 548 etats) | 196 coups (14 519 etats) | Non |
+| A* | 3 coups (14 etats) | 13 coups (1 684 etats) | Oui |
 
-| Module | Méthode | Description |
+### Optimisation : Detection de deadlocks
+
+Les trois algorithmes utilisent une detection de **cases mortes** (deadlocks) :
+les cases non-cibles formant un coin avec des murs sont identifiees en pre-traitement.
+Une boite poussee sur une case morte bloquerait irreversiblement le jeu,
+ce qui permet d'elaguer ces branches et de reduire l'espace de recherche.
+
+### Systeme de scoring
+
+Les scores sont stockes dans une base de donnees **SQLite** locale :
+- **Nombre de coups** : critere principal de classement
+- **Temps de resolution** : critere secondaire (departage)
+- Sauvegarde automatique a chaque victoire
+
+## Methodes principales
+
+| Module | Methode | Description |
 |--------|---------|-------------|
-| `algo.bfs_solver` | `bfs_solve(level)` | Résout un niveau par BFS, retourne la liste de directions |
-| `algo.bfs_solver` | `apply_solution(level, solution)` | Applique une solution pour vérification |
-| `controller.player_controller` | `move(dx, dy)` | Déplace le joueur et pousse les caisses |
+| `algo.bfs_solver` | `bfs_solve(level)` | Resout par BFS |
+| `algo.dfs_solver` | `dfs_solve(level)` | Resout par DFS |
+| `algo.astar_solver` | `astar_solve(level)` | Resout par A* |
+| `algo.bfs_solver` | `apply_solution(level, sol)` | Applique une solution pour verification |
+| `controller.player_controller` | `move(dx, dy)` | Deplace le joueur et pousse les caisses |
 | `controller.player_controller` | `undo()` | Annule le dernier mouvement |
-| `controller.game_controller` | `reset()` | Réinitialise la partie |
-| `controller.game_controller` | `main_loop()` | Lance la boucle de jeu Pygame |
-| `controller.menu_controller` | `select_level(id)` | Sélectionne un niveau |
-| `controller.menu_controller` | `get_level_leaderboard(id)` | Récupère le classement d'un niveau |
+| `controller.game_controller` | `reset()` | Reinitialise la partie |
+| `controller.game_controller` | `main_loop()` | Lance le menu puis la boucle de jeu |
+| `controller.menu_controller` | `select_level(id)` | Selectionne un niveau |
+| `controller.menu_controller` | `select_algorithm(key)` | Selectionne un algorithme |
+| `controller.menu_controller` | `get_selected_solver()` | Retourne la fonction de resolution |
 | `models.score_manager` | `save_score(...)` | Enregistre un score en BDD |
-| `models.score_manager` | `get_leaderboard(...)` | Récupère le classement |
+| `models.score_manager` | `get_leaderboard(...)` | Recupere le classement |

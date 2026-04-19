@@ -1,24 +1,25 @@
 """
-MenuController – Logique backend du menu principal.
+MenuController -- Logique backend du menu principal.
 
-Gère la sélection de niveau et l'accès au classement.
-C'est la couche logique : l'affichage (boutons, texte)
-est géré par le binôme qui s'occupe de l'interface.
+Gere la selection de niveau, le choix de l'algorithme
+et l'acces au classement.
 """
 from models import LEVELS
 from models.score_manager import get_leaderboard, get_best_score
+from algo import ALGORITHMS
 
 
 class MenuController:
     def __init__(self):
         self.levels = LEVELS
         self.selected_level: int = 1
+        self.selected_algo: str = "BFS"
 
     # ── Catalogue de niveaux ─────────────────────────────────────────
     def get_available_levels(self) -> list[dict]:
         """
         Retourne la liste des niveaux disponibles avec leurs infos
-        et leur meilleur score enregistré.
+        et leur meilleur score enregistre.
         """
         result = []
         for level_id, info in self.levels.items():
@@ -32,10 +33,6 @@ class MenuController:
         return result
 
     def select_level(self, level_id: int) -> list[int] | None:
-        """
-        Sélectionne un niveau par son ID.
-        Retourne les données de la grille, ou None si l'ID est invalide.
-        """
         if level_id not in self.levels:
             print(f"[Menu] Niveau {level_id} inconnu.")
             return None
@@ -48,20 +45,45 @@ class MenuController:
     def get_selected_level_data(self) -> list[int]:
         return list(self.levels[self.selected_level]["data"])
 
+    # ── Catalogue d'algorithmes ──────────────────────────────────────
+    def get_available_algorithms(self) -> list[dict]:
+        """Retourne la liste des algorithmes disponibles."""
+        result = []
+        for key, info in ALGORITHMS.items():
+            result.append({
+                "key":         key,
+                "name":        info["name"],
+                "description": info["description"],
+            })
+        return result
+
+    def select_algorithm(self, algo_key: str) -> bool:
+        """Selectionne un algorithme par sa cle. Retourne True si valide."""
+        if algo_key not in ALGORITHMS:
+            print(f"[Menu] Algorithme '{algo_key}' inconnu.")
+            return False
+        self.selected_algo = algo_key
+        return True
+
+    def get_selected_algorithm_key(self) -> str:
+        return self.selected_algo
+
+    def get_selected_solver(self):
+        """Retourne la fonction de resolution selectionnee."""
+        return ALGORITHMS[self.selected_algo]["solver"]
+
     # ── Classement ───────────────────────────────────────────────────
     def get_level_leaderboard(self, level_id: int, limit: int = 10) -> list[dict]:
-        """Retourne le classement pour un niveau donné."""
         return get_leaderboard(level_id=level_id, limit=limit)
 
     def get_global_leaderboard(self, limit: int = 10) -> list[dict]:
-        """Retourne le classement global tous niveaux confondus."""
         return get_leaderboard(level_id=None, limit=limit)
 
     def print_leaderboard(self, level_id: int | None = None):
-        """Affiche le classement dans la console (utile pour debug/main.py)."""
+        """Affiche le classement dans la console."""
         scores = get_leaderboard(level_id=level_id)
         if not scores:
-            print("Aucun score enregistré.")
+            print("Aucun score enregistre.")
             return
 
         title = f"Classement Niveau {level_id}" if level_id else "Classement Global"
